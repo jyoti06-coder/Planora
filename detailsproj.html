@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Details | Planora</title>
+
+  <!-- BOOTSTRAP -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body { background: #f7f7f7; padding-top: 80px; font-family: Arial, sans-serif; }
+
+    .custom-navbar { background: #1A1A1A; padding: 15px 0; }
+    .navbar-brand img { height: 40px; }
+
+    .project-img {
+      width: 100%;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      height: 350px;
+      object-fit: cover;
+    }
+
+    .info-box {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    .section-header { font-size: 28px; font-weight: bold; margin-bottom: 20px; }
+  </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top custom-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">
+      <img src="images/WhatsApp Image 2025-11-13 at 14.51.43 (1).jpeg">
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a href="home.html" class="nav-link">Home</a></li>
+        <li class="nav-item"><a href="proj.html" class="nav-link">Projects</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container my-5">
+  <div id="project-details"></div>
+</div>
+
+<script>
+  // Project data (same names/images as proj.html + extra details)
+  const projects = {
+    1: {
+      title: "Luxury Modern House",
+      architect: "Rahul Sharma",
+      image: "images/WhatsApp Image 2025-11-13 at 20.48.31 (2).jpeg",
+      description: "A premium luxury home designed with modern architecture, open spaces, and natural lighting.",
+      features: [
+        "5 BHK Ultra-Luxury Layout",
+        "Smart Home Automation",
+        "Infinity Pool",
+        "Glass Surrounding Walls"
+      ],
+      size: "6200 sq ft",
+      cost: "₹4.5 Cr",
+      location: "Mumbai, India",
+      timeline: "14 Months"
+    },
+
+    2: {
+      title: "Urban Apartment Design",
+      architect: "Priya Verma",
+      image: "images/WhatsApp Image 2025-11-13 at 20.48.31 (4).jpeg",
+      description: "A chic apartment layout optimized for urban living with functional and aesthetic design.",
+      features: [
+        "3 BHK + Study",
+        "Space Optimization",
+        "Modern Lighting",
+        "Balcony Garden"
+      ],
+      size: "1800 sq ft",
+      cost: "₹90 Lakhs",
+      location: "Pune, India",
+      timeline: "8 Months"
+    },
+
+    3: {
+      title: "Eco-Friendly Cottage",
+      architect: "Aman Singh",
+      image: "images/WhatsApp Image 2025-11-13 at 20.49.23.jpeg",
+      description: "A sustainable cottage built with eco-friendly materials and green architecture principles.",
+      features: [
+        "Solar Energy System",
+        "Rainwater Harvesting",
+        "Natural Wood Interiors",
+        "Green Roof Design"
+      ],
+      size: "2500 sq ft",
+      cost: "₹1.2 Cr",
+      location: "Manali, India",
+      timeline: "10 Months"
+    },
+
+    4: {
+      title: "Beachfront Villa",
+      architect: "Kavya Nair",
+      image: "images/WhatsApp Image 2025-11-13 at 20.49.23 (1).jpeg",
+      description: "A luxurious villa offering breathtaking ocean views and contemporary architecture.",
+      features: [
+        "Ocean-Facing Rooms",
+        "Private Pool",
+        "Open Deck",
+        "Minimalistic Theme"
+      ],
+      size: "5400 sq ft",
+      cost: "₹3.2 Cr",
+      location: "Goa, India",
+      timeline: "12 Months"
+    },
+
+    5: {
+      title: "Premium Office Workspace",
+      architect: "Mohit Chawla",
+      image: "images/WhatsApp Image 2025-11-13 at 20.48.33.jpeg",
+      description: "A high-end corporate workspace with ergonomic interiors and modern office layout.",
+      features: [
+        "Modular Workstations",
+        "Glass Conference Rooms",
+        "Acoustic Design",
+        "Smart Lighting"
+      ],
+      size: "15000 sq ft",
+      cost: "₹2 Cr",
+      location: "Bangalore, India",
+      timeline: "6 Months"
+    },
+
+    6: {
+      title: "Minimalist Interior Design",
+      architect: "Sneha Kapoor",
+      image: "images/WhatsApp Image 2025-11-13 at 20.48.33 (1).jpeg",
+      description: "A clean and elegant interior design concept with minimalism at its core.",
+      features: [
+        "Monochrome Palette",
+        "Soft Lighting",
+        "Space Utilization",
+        "Modern Furniture"
+      ],
+      size: "1400 sq ft",
+      cost: "₹38 Lakhs",
+      location: "Delhi NCR, India",
+      timeline: "5 Months"
+    },
+
+    7: {
+      title: "Resort Landscape Project",
+      architect: "Ishaan Ahuja",
+      image: "images/WhatsApp Image 2025-11-13 at 20.48.32.jpeg",
+      description: "A serene resort landscape design focused on natural beauty and spacious outdoor planning.",
+      features: [
+        "Nature Trail Paths",
+        "Palm Gardens",
+        "Relaxation Zones",
+        "Outdoor Cafes"
+      ],
+      size: "4 Acres",
+      cost: "₹7 Cr",
+      location: "Kerala, India",
+      timeline: "16 Months"
+    },
+
+    8: {
+      title: "Smart Home Architecture",
+      architect: "Arpita Malhotra",
+      image: "images/WhatsApp Image 2025-11-13 at 20.48.31.jpeg",
+      description: "An intelligent home with AI-powered automation and futuristic interior layout.",
+      features: [
+        "Voice-Control Automation",
+        "AI Security System",
+        "Smart Lighting",
+        "Climate Control"
+      ],
+      size: "3000 sq ft",
+      cost: "₹1.5 Cr",
+      location: "Hyderabad, India",
+      timeline: "9 Months"
+    },
+
+    9: {
+      title: "Luxury Penthouse",
+      architect: "Yash Raj",
+      image: "images/WhatsApp Image 2025-11-13 at 20.48.31 (4).jpeg",
+      description: "A modern penthouse offering panoramic views and elite luxury amenities.",
+      features: [
+        "Rooftop Lounge",
+        "Private Jacuzzi",
+        "Full Glass Panels",
+        "Designer Interior"
+      ],
+      size: "4200 sq ft",
+      cost: "₹3.8 Cr",
+      location: "Gurgaon, India",
+      timeline: "11 Months"
+    },
+
+    10: {
+      title: "Contemporary Museum",
+      architect: "Drishti Sharma",
+      image: "images/WhatsApp Image 2025-11-13 at 20.48.31 (3).jpeg",
+      description: "A museum designed with modern contours, geometric shapes, and large gallery spaces.",
+      features: [
+        "Open Gallery Layout",
+        "High Ceilings",
+        "Ambient Lighting",
+        "Concrete & Glass Structure"
+      ],
+      size: "40,000 sq ft",
+      cost: "₹12 Cr",
+      location: "Ahmedabad, India",
+      timeline: "22 Months"
+    },
+
+    11: {
+      title: "Hilltop Retreat House",
+      architect: "Virat Chauhan",
+      image: "images/WhatsApp Image 2025-11-13 at 20.48.31 (2).jpeg",
+      description: "A peaceful hilltop house designed for scenic living and natural ventilation.",
+      features: [
+        "360° Hill View",
+        "Wooden Interiors",
+        "Open Terrace",
+        "Eco-Friendly Materials"
+      ],
+      size: "3500 sq ft",
+      cost: "₹1.7 Cr",
+      location: "Ooty, India",
+      timeline: "10 Months"
+    },
+
+    12: {
+      title: "Artistic Studio Space",
+      architect: "Naina Mehta",
+      image: "images/WhatsApp Image 2025-11-13 at 20.48.31 (1).jpeg",
+      description: "A creative studio designed for artists with flexible spaces and customizable lighting.",
+      features: [
+        "Soundproof Rooms",
+        "Adjustable Lighting",
+        "Open Workspace",
+        "Art Display Walls"
+      ],
+      size: "2200 sq ft",
+      cost: "₹75 Lakhs",
+      location: "Jaipur, India",
+      timeline: "7 Months"
+    }
+  };
+
+  // Get project ID from URL
+  const urlParams = new URLSearchParams(window.location.search);
+  const id = urlParams.get("id");
+
+  const project = projects[id];
+
+  // Inject project data into page
+  if (project) {
+    document.getElementById("project-details").innerHTML = `
+      <div class="row mb-4">
+        <div class="col-md-7">
+          <img class="project-img" src="${project.image}">
+        </div>
+
+        <div class="col-md-5">
+          <div class="info-box">
+            <h2>${project.title}</h2>
+            <p><strong>Architect:</strong> ${project.architect}</p>
+            <p>${project.description}</p>
+
+            <hr>
+
+            <p><strong>Project Size:</strong> ${project.size}</p>
+            <p><strong>Estimated Cost:</strong> ${project.cost}</p>
+            <p><strong>Location:</strong> ${project.location}</p>
+            <p><strong>Timeline:</strong> ${project.timeline}</p>
+
+            <a href="proj.html" class="btn btn-dark mt-3">Back to Projects</a>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="section-header">Key Features</h3>
+      <ul class="list-group">
+        ${project.features.map(f => `<li class="list-group-item">${f}</li>`).join("")}
+      </ul>
+    `;
+  } else {
+    document.getElementById("project-details").innerHTML =
+      `<h3 class="text-center text-danger">Project not found!</h3>`;
+  }
+</script>
+
+</body>
+</html>
+
+
+
+
+

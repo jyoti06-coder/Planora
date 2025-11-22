@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Planora — Smart Design Selector (Fixed)</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root { --accent:#00bfa6; --muted:#6c757d; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:#f7fafb; }
+    .hero { padding: 3.5rem 1rem; text-align:center; background: linear-gradient(180deg,#ecfffb, #ffffff); }
+    .card-wrap { max-width: 980px; margin: 1.5rem auto; }
+    .result-card { border-radius: 14px; padding:1.25rem; box-shadow: 0 8px 30px rgba(10,10,10,0.06); background:#fff; }
+    .img-preview { width:100%; height:360px; object-fit:cover; border-radius:10px; border:1px solid #e9ecef; display:block; }
+    .small-muted { color:var(--muted); font-size:0.95rem; }
+    .choice-row .form-select, .choice-row .form-control { min-height:48px; }
+    .badge-match { background: var(--accent); color:#fff; border-radius:6px; padding:0.25rem .5rem; font-size:0.8rem; display:none; }
+    .fade-ani { animation: fadeSmooth .5s ease both; }
+    @keyframes fadeSmooth { from {opacity:0; transform:scale(.98);} to {opacity:1; transform:scale(1);} }
+  </style>
+</head>
+<body>
+
+
+  <!-- 🔥 BEAUTIFUL INTERACTIVE HEADING -->
+<header
+  style="
+    background: linear-gradient(135deg, #181952, #190f39);
+    padding: 40px 20px;
+    text-align: center;
+    color: white;
+    border-bottom: 4px solid #8ed1fa;
+    position: relative;
+    overflow: hidden;
+  "
+>
+  <!-- Subtle floating glowing circles -->
+  <div style="
+      position:absolute;
+      width:150px;
+      height:150px;
+      background:rgba(255,180,0,0.15);
+      border-radius:50%;
+      top:-40px;
+      left:-40px;
+      filter:blur(30px);
+      animation: float1 6s infinite alternate ease-in-out;
+  "></div>
+
+  <div style="
+      position:absolute;
+      width:180px;
+      height:180px;
+      background:rgba(255,255,255,0.12);
+      border-radius:50%;
+      bottom:-50px;
+      right:-30px;
+      filter:blur(30px);
+      animation: float2 7s infinite alternate ease-in-out;
+  "></div>
+
+  <h1
+    style="
+      font-size: 42px;
+      margin: 0;
+      letter-spacing: 2px;
+      font-weight: 700;
+      text-transform: uppercase;
+      animation: fadeIn 1.2s ease;
+    "
+  >
+    AI Home Design Generator
+  </h1>
+
+  <p
+    style="
+      font-size: 18px;
+      margin-top: 12px;
+      opacity: 0.9;
+      animation: fadeIn 2s ease;
+    "
+  >
+    Choose Your Style → Get Floor Plans Automatically → Preview Full Model
+  </p>
+</header>
+
+<!-- 🔥 ANIMATIONS -->
+<style>
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes float1 {
+  from { transform: translateY(0px); }
+  to   { transform: translateY(25px); }
+}
+
+@keyframes float2 {
+  from { transform: translateY(0px); }
+  to   { transform: translateY(-25px); }
+}
+</style>
+
+
+
+
+<main class="card-wrap">
+  <div class="row g-4">
+    <!-- LEFT SIDE FORM -->
+    <div class="col-lg-5">
+      <div class="result-card">
+        <h5 class="mb-3">Design Inputs</h5>
+
+        <form id="designForm" class="choice-row">
+          <div class="mb-3">
+            <label class="form-label">Home Type</label>
+            <select id="homeType" class="form-select" required>
+              <option value="">Select</option>
+              <option value="3BHK">3BHK</option>
+              <option value="2BHK">2BHK</option>
+              <option value="1BHK">1BHK</option>
+              <option value="Villa">Villa</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Style</label>
+            <select id="styleType" class="form-select" required>
+              <option value="">Select</option>
+              <option value="Modern">Modern</option>
+              <option value="Minimal">Minimal</option>
+              <option value="Traditional">Traditional</option>
+              <option value="Luxury">Luxury</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Budget</label>
+            <select id="budgetType" class="form-select" required>
+              <option value="">Select</option>
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+
+          <div class="d-grid gap-2 mt-3">
+            <button class="btn btn-primary" type="submit">Get Design</button>
+            <button id="randomBtn" type="button" class="btn btn-outline-secondary button">Surprise Me</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE RESULT -->
+    <div class="col-lg-7">
+      <div class="result-card">
+        <h5 id="resultTitle" class="mb-2">Preview</h5>
+        <img id="previewImage" class="img-preview" alt="Design preview" src="" />
+
+        <div class="mt-2 d-flex justify-content-between align-items-center">
+          <div id="matchBadge" class="badge-match">Exact</div>
+          <div id="explainText" class="small-muted">No selection yet</div>
+        </div>
+
+        <h6 class="mt-3">Suggested Layout</h6>
+        <p id="layoutDescription" class="small-muted">Make a selection and click "Get Design".</p>
+
+        <div class="mt-3">
+          <button id="downloadBtn" class="btn btn-outline-primary">Download Image</button>
+          <button id="contactBtn" class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#contactModal">Contact Architect</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- CONTACT MODAL -->
+<div class="modal fade" id="contactModal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Contact Architect</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="contactForm">
+          <input id="contactName" class="form-control mb-2" placeholder="Your name" required>
+          <input id="contactEmail" type="email" class="form-control mb-2" placeholder="Email" required>
+          <textarea id="contactMessage" class="form-control mb-2" rows="3" placeholder="Message"></textarea>
+          <button class="btn btn-primary w-100" type="submit">Send</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ================= PROFESSIONAL SEARCH SYSTEM (INDIAN PROS + YOUR MODEL IMAGES) ================= -->
+
+<section id="localPros" style="margin-top:60px; padding:20px;">
+  <div style="max-width:900px; margin:auto; text-align:center;">
+    <h2 style="font-weight:800; font-size:32px; color:#0d6efd; margin-bottom:15px;">
+      Find Local Professionals
+    </h2>
+    <p style="color:#555; margin-bottom:25px;">
+      Search for interior designers, architects, electricians, carpenters, plumbers & more.
+    </p>
+    <input id="proSearchBox" 
+           type="text" 
+           placeholder="Search e.g. Interior Designer, Architect, Carpenter..."
+           style="width:100%; padding:14px; border:2px solid #0d6efd; border-radius:10px; font-size:16px;">
+  </div>
+  <div id="proResults" 
+       style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:22px; margin-top:35px; max-width:1100px; margin-left:auto; margin-right:auto;">
+  </div>
+</section>
+
+<script>
+// Local-Indian professional photo URLs (Unsplash)
+const localProImages = [
+  "images/a.jpg",     // Indian man
+  "images/af.jpg",     // Indian woman
+  "images/cm.webp",
+  "images/ef.jpg",
+  "images/pm.jpg",
+  "images/af1.webp",
+  "images/a1.jpg",
+  "images/ef1.jpg"
+];
+
+// Professional data (with your model images as "project")
+const professionals = [
+  { name:"Aarav Sharma", category:"Interior Designer", project:"images/WhatsApp Image 2025-11-13 at 20.48.31 (2).jpeg", email:"aarav.design@example.com", city:"Delhi", image:null, experience:"6 years" },
+  { name:"Priya Verma", category:"Architect", project:"images/WhatsApp Image 2025-11-13 at 20.48.31 (4).jpeg", email:"priya.arch@example.com", city:"Mumbai", image:null, experience:"8 years" },
+  { name:"Rohan Malhotra", category:"Carpenter", project:"images/WhatsApp Image 2025-11-13 at 20.49.23.jpeg", email:"rohan.carpenter@example.com", city:"Jaipur", image:null, experience:"5 years" },
+  { name:"Meera Joshi", category:"Electrician", project:"images/WhatsApp Image 2025-11-13 at 20.49.23 (1).jpeg", email:"meera.elec@example.com", city:"Bangalore", image:null, experience:"7 years" },
+  { name:"Siddharth Singh", category:"Plumber", project:"images/WhatsApp Image 2025-11-13 at 20.48.33.jpeg", email:"sid.plumber@example.com", city:"Pune", image:null, experience:"4 years" },
+  { name:"Ritika Shah", category:"Interior Designer", project:"images/WhatsApp Image 2025-11-13 at 20.48.33 (1).jpeg", email:"ritika.design@example.com", city:"Ahmedabad", image:null, experience:"5 years" },
+  { name:"Harshit Yadav", category:"Architect", project:"images/WhatsApp Image 2025-11-13 at 20.48.32.jpeg", email:"harshit.arch@example.com", city:"Lucknow", image:null, experience:"9 years" },
+  { name:"Kavita Shetty", category:"Electrician", project:"images/WhatsApp Image 2025-11-13 at 20.48.31.jpeg", email:"kavita.elec@example.com", city:"Chennai", image:null, experience:"3 years" }
+];
+
+// Assign a random Indian-looking photo to each professional
+let imageIndex = 0;
+
+professionals.forEach((pro, index) => {
+  pro.image = localProImages[index % localProImages.length];
+});
+
+
+// Function to render professional cards
+function renderProfessionals(list) {
+  const container = document.getElementById("proResults");
+  container.innerHTML = "";
+
+  list.forEach(pro => {
+    const card = `
+      <div style="
+        background:white; border-radius:14px; 
+        box-shadow:0 4px 18px rgba(0,0,0,0.12); padding:16px;
+        transition:transform .2s;
+      " onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+        <img src="${pro.image}" style="width:100%; height:180px; object-fit:cover; border-radius:12px;" alt="Pro Photo">
+        <h3 style="margin-top:12px; font-size:20px; font-weight:700;">${pro.name}</h3>
+        <p style="margin:0; color:#0d6efd; font-weight:600;">${pro.category}</p>
+        <img src="${pro.project}" style="width:100%; height:140px; object-fit:cover; border-radius:10px; margin-top:10px;" alt="Project Image">
+        <p style="margin-top:10px;"><b>Experience:</b> ${pro.experience}</p>
+        <p style="margin:4px 0;"><b>Email:</b> ${pro.email}</p>
+        <p style="margin:0;"><b>City:</b> ${pro.city}</p>
+      </div>
+    `;
+    container.innerHTML += card;
+  });
+}
+
+// Show all professionals initially
+renderProfessionals(professionals);
+
+// Search logic
+document.getElementById("proSearchBox").addEventListener("input", function () {
+  const keyword = this.value.toLowerCase();
+  const filtered = professionals.filter(p =>
+    p.name.toLowerCase().includes(keyword) ||
+    p.category.toLowerCase().includes(keyword) ||
+    p.city.toLowerCase().includes(keyword)
+  );
+  renderProfessionals(filtered);
+});
+</script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  // --- IMAGE POOLS ---
+  const interiorPlans = [
+    "images/plan1.png",
+    "images/plan2.png",
+    "images/plan3.png",
+    "images/plan4.png"
+  ];
+
+  const modelImages = [
+    "images/WhatsApp Image 2025-11-13 at 20.48.31 (2).jpeg",
+    "images/WhatsApp Image 2025-11-13 at 20.48.31 (4).jpeg",
+    "images/WhatsApp Image 2025-11-13 at 20.49.23.jpeg",
+    "images/WhatsApp Image 2025-11-13 at 20.49.23 (1).jpeg",
+    "images/WhatsApp Image 2025-11-13 at 20.48.33.jpeg",
+    "images/WhatsApp Image 2025-11-13 at 20.48.33 (1).jpeg",
+    "images/WhatsApp Image 2025-11-13 at 20.48.32.jpeg",
+    "images/WhatsApp Image 2025-11-13 at 20.48.31.jpeg",
+    "images/WhatsApp Image 2025-11-13 at 20.48.31 (4).jpeg",
+    "images/WhatsApp Image 2025-11-13 at 20.48.31 (3).jpeg",
+    "images/WhatsApp Image 2025-11-13 at 20.48.31 (2).jpeg",
+    "images/WhatsApp Image 2025-11-13 at 20.48.31 (1).jpeg"
+  ];
+
+  // reliable fallback image (when a path fails to load)
+  const GLOBAL_FALLBACK = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Floorplan_example.svg/1024px-Floorplan_example.svg.png";
+
+  // --- RULES: normalized keys (lowercase) ---
+  const interiorRules = {
+    "3bhk|modern|high": { plan: interiorPlans[0], title: "Modern 3BHK Premium Layout", desc: "Spacious hall, open modular kitchen, balcony-facing bedrooms." },
+    "villa|minimal|medium": { plan: interiorPlans[1], title: "Minimal Villa Mid-Budget Plan", desc: "Clean lines, inner courtyard, airy rooms." },
+    "2bhk|luxury|high": { plan: interiorPlans[2], title: "Luxury 2BHK Elegant Layout", desc: "Warm wooden interiors, extended dining space." },
+    "1bhk|modern|low": { plan: interiorPlans[3], title: "Compact 1BHK Smart Layout", desc: "Optimized space, multi-purpose living room." }
+  };
+
+  // --- helpers ---
+  function normalize(v){ return (v||"").toString().trim().toLowerCase(); }
+  function randomFrom(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function setImageSafe(imgEl, src){
+    imgEl.src = src;
+    // if image fails, show GLOBAL_FALLBACK
+    imgEl.onerror = () => {
+      console.warn("Image failed to load:", src);
+      imgEl.onerror = null; // avoid loop
+      imgEl.src = GLOBAL_FALLBACK;
+    };
+    // animate
+    imgEl.classList.remove("fade-ani");
+    void imgEl.offsetWidth;
+    imgEl.classList.add("fade-ani");
+  }
+
+  // --- elements ---
+  const form = document.getElementById("designForm");
+  const homeEl = document.getElementById("homeType");
+  const styleEl = document.getElementById("styleType");
+  const budgetEl = document.getElementById("budgetType");
+  const preview = document.getElementById("previewImage");
+  const resultTitle = document.getElementById("resultTitle");
+  const layoutDescription = document.getElementById("layoutDescription");
+  const explainText = document.getElementById("explainText");
+  const matchBadge = document.getElementById("matchBadge");
+  const randomBtn = document.getElementById("randomBtn");
+  const downloadBtn = document.getElementById("downloadBtn");
+  const contactForm = document.getElementById("contactForm");
+
+  // start view
+  setImageSafe(preview, GLOBAL_FALLBACK);
+
+  // --- Get Design: interior plan (match or fallback) ---
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+
+    const home = normalize(homeEl.value);
+    const st = normalize(styleEl.value);
+    const bud = normalize(budgetEl.value);
+
+    const key = `${home}|${st}|${bud}`;
+
+    console.log("Get Design key:", key);
+
+    // exact
+    if (interiorRules[key]) {
+      const matched = interiorRules[key];
+      setImageSafe(preview, matched.plan);
+      resultTitle.innerText = matched.title;
+      layoutDescription.innerText = matched.desc;
+      explainText.innerText = "Exact interior plan matched.";
+      matchBadge.style.display = "inline-block";
+      matchBadge.innerText = "Exact";
+      return;
+    }
+
+    // try partial: home+style
+    const partialKey = Object.keys(interiorRules).find(k => {
+      const [h,s] = k.split("|");
+      return h === home && s === st;
+    });
+    if (partialKey) {
+      const matched = interiorRules[partialKey];
+      setImageSafe(preview, matched.plan);
+      resultTitle.innerText = matched.title + " — Suggested";
+      layoutDescription.innerText = matched.desc;
+      explainText.innerText = "Close match (home + style) shown.";
+      matchBadge.style.display = "inline-block";
+      matchBadge.innerText = "Closest";
+      return;
+    }
+
+    // last try: match any rule having same style or same home
+    const styleKey = Object.keys(interiorRules).find(k => k.split("|")[1] === st);
+    if (styleKey) {
+      const matched = interiorRules[styleKey];
+      setImageSafe(preview, matched.plan);
+      resultTitle.innerText = matched.title + " — Style Match";
+      layoutDescription.innerText = matched.desc;
+      explainText.innerText = "Showing a plan matching your selected style.";
+      matchBadge.style.display = "inline-block";
+      matchBadge.innerText = "Style";
+      return;
+    }
+
+    // fallback: always pick one of the 4 plans
+    const pick = randomFrom(interiorPlans);
+    setImageSafe(preview, pick);
+    resultTitle.innerText = "Suggested Layout Plan";
+    layoutDescription.innerText = "No exact match — showing a recommended plan.";
+    explainText.innerText = "Random interior plan fallback.";
+    matchBadge.style.display = "none";
+  });
+
+  // --- Surprise Me: always model image ---
+  randomBtn.addEventListener("click", function(){
+    const pick = randomFrom(modelImages);
+    setImageSafe(preview, pick);
+    resultTitle.innerText = "Random 3D Model Preview";
+    layoutDescription.innerText = "Random full-model selected from your project gallery.";
+    explainText.innerText = "Surprise model.";
+    matchBadge.style.display = "none";
+  });
+
+  // --- Download ---
+  downloadBtn.addEventListener("click", function(){
+    const url = preview.src;
+    if (!url) return alert("No image to download.");
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "planora-result.png";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+
+  // --- Contact form demo ---
+  contactForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    const name = document.getElementById("contactName").value;
+    const email = document.getElementById("contactEmail").value;
+    const message = document.getElementById("contactMessage").value;
+    console.log("Contact form:", {name,email,message});
+    alert("Demo: message captured. Integrate backend/EmailJS to actually send it.");
+    bootstrap.Modal.getInstance(document.getElementById("contactModal")).hide();
+    contactForm.reset();
+  });
+
+});
+</script>
+<style>
+
+/* ====== PREMIUM GLOBAL UI UPGRADE ====== */
+body {
+  background: linear-gradient(180deg, #f9fafb, #eef2f3);
+  scroll-behavior: smooth;
+}
+
+/* Smooth card elevation */
+.button{
+  margin-bottom: 110px;
+}
+.result-card {
+  border-radius: 18px !important;
+  padding: 1.7rem !important;
+  background: #ffffffcc;
+  backdrop-filter: blur(10px);
+  border: 1px solid #e7e7e7;
+  transition: 0.35s ease;
+  
+}
+
+.result-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.08);
+}
+
+/* Form styling */
+.form-select, .form-control {
+  border-radius: 12px !important;
+  border: 1px solid #d6d6d6 !important;
+  background: #fcfcfc !important;
+  transition: 0.25s;
+}
+
+.form-select:focus, .form-control:focus {
+  border-color: #00bfa6 !important;
+  box-shadow: 0px 0px 0px 3px rgba(0,191,166,0.25) !important;
+}
+
+/* Buttons enhanced */
+.btn {
+  font-size: 15px !important;
+  padding: 12px !important;
+  border-radius: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: .4px;
+  transition: 0.3s ease !important;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #00bfa6, #009e8f) !important;
+  border: none !important;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #00e1c2, #00bfa6) !important;
+  transform: translateY(-3px) !important;
+  box-shadow: 0 12px 28px rgba(0,191,166,0.28) !important;
+}
+
+.btn-outline-primary {
+  border: 2px solid #00bfa6 !important;
+  color: #00bfa6 !important;
+}
+
+.btn-outline-primary:hover {
+  background: #00bfa6 !important;
+  color: #fff !important;
+  transform: translateY(-3px);
+}
+
+/* Surprise button */
+#randomBtn:hover {
+  transform: translateY(-3px);
+  border-color: #333 !important;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+}
+
+/* Result image frame */
+.img-preview {
+  border-radius: 16px !important;
+  border: 2px solid #f1f1f1 !important;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.10);
+  background: #fff;
+}
+
+/* Subtle fade effect */
+.img-preview.fade-ani {
+  animation: fadeSmooth 0.6s ease both !important;
+}
+
+/* Label style */
+.form-label {
+  font-weight: 600;
+  letter-spacing: .3px;
+}
+
+/* Match badge improved */
+.badge-match {
+  background: linear-gradient(135deg, #ffc107, #ff9800) !important;
+  color: white !important;
+  font-weight: 600;
+  padding: 4px 10px !important;
+  border-radius: 8px;
+}
+
+
+/* ===== EXTRA HEADER BEAUTIFICATION ===== */
+header {
+  box-shadow: 0 4px 40px rgba(255,180,0,0.15);
+  border-bottom-left-radius: 18px;
+  border-bottom-right-radius: 18px;
+}
+
+/* floating glow improvements */
+header div {
+  opacity: 0.85;
+}
+
+/* Heading glow effect */
+header h1 {
+  text-shadow: 0 0 18px rgba(255, 180, 0, 0.35);
+}
+
+/* Subtext styling */
+header p {
+  letter-spacing: 0.4px;
+}
+
+
+/* ====== CARD ANIMATION ENHANCEMENTS ====== */
+.result-card {
+  animation: fadeSlideIn 0.8s ease;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* ====== FORM CONTAINER ELEVATION ====== */
+.choice-row {
+  padding-top: 5px;
+}
+
+/* Extra clean spacing */
+.card-wrap {
+  margin-top: 40px !important;
+}
+
+/* Small muted text enhancement */
+.small-muted {
+  font-size: 0.94rem !important;
+  opacity: 0.7;
+}
+
+
+/* ===== Download Button Style Upgrade ===== */
+#downloadBtn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(0,191,166,0.15) !important;
+}
+
+
+/* ===== Contact Modal Modern UI ===== */
+.modal-content {
+  border-radius: 16px !important;
+  border: none !important;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.15);
+}
+
+.modal-header {
+  border-bottom: none !important;
+}
+
+.modal-body input, .modal-body textarea {
+  border-radius: 10px !important;
+}
+
+</style>
+
+
+
+</body>
+</html>

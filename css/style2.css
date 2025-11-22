@@ -1,0 +1,151 @@
+/* ============================================
+   PLANORA - Premium Minimal UI (Glass + Gradient)
+   ============================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+:root {
+  --primary: #1e3c72;
+  --secondary: #2a5298;
+  --accent: #00bfa6;
+  --bg-light: #f7f9fc;
+  --text-dark: #222;
+  --text-muted: #555;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
+}
+
+/* ===== Background ===== */
+body {
+  background: linear-gradient(120deg, #f0f2f5, #dce3f0);
+  min-height: 100vh;
+  display: block;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== Navbar ===== */
+.navbar {
+padding: 20px 40px;;
+    background: linear-gradient(90deg, #141032, #182030);
+  
+  
+ 
+}
+
+/*.navbar-brand {
+  font-weight: 700;
+  color: var(--primary) !important;
+  letter-spacing: 0.5px;
+}*/
+
+/* ===== Auth Card ===== */
+.card {
+    margin-left: 80px;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  max-width: 420px;
+}
+
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+}
+
+.card h3 {
+  color: var(--primary);
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+/* ===== Form Elements ===== */
+.form-label {
+  color: var(--text-dark);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.form-control, .form-select {
+  border-radius: 12px;
+  border: 1px solid #ccc;
+  padding: 12px 15px;
+  background-color: #fff;
+  transition: 0.3s;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 8px rgba(0, 191, 166, 0.3);
+}
+
+/* ===== Buttons ===== */
+.btn {
+  border-radius: 12px;
+  padding: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  transition: all 0.3s ease;
+  border: none;
+}
+
+.btn-primary {
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(90deg, var(--secondary), var(--primary));
+  box-shadow: 0 0 15px rgba(30, 60, 114, 0.3);
+}
+
+.btn-success {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-success:hover {
+  background: #03d1b7;
+  box-shadow: 0 0 12px rgba(0, 191, 166, 0.3);
+}
+
+/* ===== Links ===== */
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: 0.3s;
+}
+
+a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+/* ===== Misc ===== */
+.card-body {
+  padding: 2.5rem;
+}
+
+.container {
+  margin-top: 3rem;
+}
+
+::placeholder {
+  color: #aaa;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .card {
+    margin: 1.5rem;
+  }
+}
